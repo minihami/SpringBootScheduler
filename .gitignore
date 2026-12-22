@@ -1,0 +1,31 @@
+# Gradle build and local cache
+.gradle/
+build/
+
+# Legacy Maven output, if present
+target/
+
+# IntelliJ IDEA user-specific files
+.idea/
+*.iml
+out/
+
+# Compiled files and logs
+*.class
+*.log
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-local.yaml
+
+# Local H2 database files (only relevant if file mode is enabled)
+*.mv.db
+*.trace.db
+
+# Operating system files
+.DS_Store
+Thumbs.db

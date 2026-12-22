@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>내 일정 | SpringBootScheduler</title>
+    <style>
+        body { font-family: sans-serif; max-width: 860px; margin: 40px auto; padding: 0 20px; color: #202124; }
+        label { display: block; margin: 14px 0 6px; font-weight: 600; }
+        input, textarea { box-sizing: border-box; width: 100%; padding: 9px; }
+        button, .action { padding: 8px 12px; cursor: pointer; }
+        .schedule { border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin: 14px 0; }
+        .row { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+        .error { color: #b3261e; }
+        .muted { color: #5f6368; }
+        .inline { display: inline; }
+    </style>
+</head>
+<body>
+<header class="row">
+    <h1>내 일정</h1>
+    <form th:action="@{/logout}" method="post"><button type="submit">로그아웃</button></form>
+</header>
+
+<section>
+    <h2>일정 등록</h2>
+    <form th:action="@{/schedules}" th:object="${scheduleForm}" method="post">
+        <label for="title">제목</label>
+        <input id="title" th:field="*{title}" required maxlength="200">
+        <p class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+
+        <label for="description">설명</label>
+        <textarea id="description" th:field="*{description}" rows="3" maxlength="4000"></textarea>
+
+        <label for="startsAt">시작 시각</label>
+        <input id="startsAt" type="datetime-local" th:field="*{startsAt}" required>
+        <p class="error" th:if="${#fields.hasErrors('startsAt')}" th:errors="*{startsAt}"></p>
+
+        <label for="endsAt">종료 시각</label>
+        <input id="endsAt" type="datetime-local" th:field="*{endsAt}" required>
+        <p class="error" th:if="${#fields.hasErrors('endsAt')}" th:errors="*{endsAt}"></p>
+
+        <label><input type="checkbox" th:field="*{hidden}" style="width:auto"> 연결 회원에게 숨기기</label>
+        <button type="submit">일정 추가</button>
+    </form>
+</section>
+
+<section>
+    <h2>등록한 일정</h2>
+    <p class="muted" th:if="${#lists.isEmpty(schedules)}">등록한 일정이 없습니다.</p>
+    <article class="schedule" th:each="schedule : ${schedules}">
+        <div class="row">
+            <h3 th:text="${schedule.title}">일정 제목</h3>
+            <span th:text="${schedule.hidden ? '숨김' : '공유'}">공유</span>
+        </div>
+        <p th:if="${schedule.description != null}" th:text="${schedule.description}"></p>
+        <p class="muted">
+            <time th:text="${#temporals.format(schedule.startsAt, 'yyyy-MM-dd HH:mm')}"></time>
+            – <time th:text="${#temporals.format(schedule.endsAt, 'yyyy-MM-dd HH:mm')}"></time>
+        </p>
+        <a class="action" th:href="@{/schedules/{id}/edit(id=${schedule.id})}">수정</a>
+        <form class="inline" th:action="@{/schedules/{id}/delete(id=${schedule.id})}" method="post">
+            <button type="submit">삭제</button>
+        </form>
+    </article>
+</section>
+</body>
+</html>
