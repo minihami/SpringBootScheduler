@@ -2,6 +2,7 @@ package com.example.scheduler.config;
 
 import com.example.scheduler.model.Member;
 import com.example.scheduler.repository.MemberRepository;
+import jakarta.servlet.DispatcherType;
 import java.util.Locale;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,6 +23,7 @@ public class SecurityConfig {
         return http
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/").permitAll()
                         .requestMatchers("/api/members").permitAll()
                         .requestMatchers("/signup").permitAll()

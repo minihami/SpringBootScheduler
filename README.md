@@ -114,6 +114,13 @@ spring.h2.console.enabled=true
 
 H2 콘솔은 개발 중 데이터 확인용입니다. 기본 경로는 `/h2-console`이며, 운영 환경에서는 비활성화해야 합니다. `ddl-auto=update`는 개발 초기 편의를 위한 설정으로, 스키마 변경 이력을 관리할 때는 Flyway 등 마이그레이션 도구를 사용하는 방향을 권장합니다.
 
+## 통합 테스트
+
+프로젝트 루트에서 Windows는 `.\gradlew.bat test`, macOS/Linux는 `bash gradlew test`로 실행합니다.
+테스트는 임의의 로컬 포트에서 서버를 시작하고 별도 H2 인메모리 DB를 사용합니다.
+회원가입 폼과 API, 로그인·로그아웃, 일정 등록·조회·수정·삭제, 숨김 설정, 입력 검증과 접근 권한을 HTTP 요청으로 확인합니다.
+실행 결과는 `build/reports/tests/test/index.html`에서 확인할 수 있습니다.
+
 ## 실행
 
 JDK 25가 설치된 환경에서 프로젝트 루트에서 실행합니다. Gradle Wrapper가 지정된 Gradle 버전을 사용하므로 Gradle을 별도로 설치할 필요가 없습니다.
