@@ -4,5 +4,10 @@ public enum ConnectionStatus {
     PENDING,
     ACCEPTED,
     REJECTED,
-    CANCELED
+    CANCELED,
+    DISCONNECTED;
+
+    public boolean isActive() {
+        return this == PENDING || this == ACCEPTED;
+    }
 }

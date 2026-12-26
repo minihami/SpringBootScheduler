@@ -1,6 +1,7 @@
 package com.example.scheduler;
 
 import com.example.scheduler.repository.MemberRepository;
+import com.example.scheduler.repository.MemberConnectionRepository;
 import com.example.scheduler.repository.ScheduleRepository;
 import java.io.IOException;
 import java.net.CookieManager;
@@ -33,6 +34,7 @@ abstract class WebIntegrationTest {
     private static final Pattern CSRF = Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"");
 
     @Autowired MemberRepository members;
+    @Autowired MemberConnectionRepository connections;
     @Autowired ScheduleRepository schedules;
     @Value("${local.server.port}") int port;
 
@@ -42,6 +44,7 @@ abstract class WebIntegrationTest {
     void cleanUp() {
         client.close();
         schedules.deleteAll();
+        connections.deleteAll();
         members.deleteAll();
     }
 

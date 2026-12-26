@@ -30,7 +30,9 @@
 
 ### `MemberConnection`
 
-`id`, `requester`, `recipient`, `status`, `createdAt`, `respondedAt`을 가집니다. 연결 상태는 `PENDING`, `ACCEPTED`, `REJECTED`, `CANCELED`를 고려합니다. 두 회원 사이의 중복 연결을 방지합니다. 연결 수락 후 양쪽 회원은 서로의 공개 일정을 볼 수 있습니다.
+요청자와 수신자를 구분하고 두 회원 ID를 오름차순으로 정렬한 쌍에 유일성 제약을 둡니다.
+대기 중인 요청(`PENDING`)은 수신자가 수락(`ACCEPTED`)하거나 거절(`REJECTED`)하고, 요청자가 취소(`CANCELED`)할 수 있습니다.
+수락 후에는 어느 쪽이든 연결을 해제(`DISCONNECTED`)할 수 있습니다. 거절·취소·해제 후 다시 요청하면 같은 행에서 요청 방향과 요청 시각을 갱신하고 응답 시각을 초기화합니다.
 
 ### `Schedule`
 
@@ -63,11 +65,29 @@
 - 기본 로그인 화면: `GET /`
 - 로그인 제출: `POST /login` (이메일과 비밀번호)
 - 로그인 후 내 일정 페이지: `GET /schedules`
+- 회원 연결 관리 화면 및 이메일 검색, 연결 요청과 응답, 연결 해제
 - 일정 등록·수정·삭제와 공개/숨김 설정
 - Thymeleaf 회원 가입 화면: `GET /signup`
 - Thymeleaf 회원 가입 제출: `POST /signup`
 - 회원 가입 API: `POST /api/members`
 - 회원 이메일 중복 확인, 입력값 검증, BCrypt 비밀번호 해시 저장
+
+## 회원 연결 사용법
+
+로그인 후 내 일정에서 **회원 연결**을 선택합니다. 상대방의 가입 이메일 전체를 검색하고 연결 요청을 보냅니다.
+다른 브라우저나 시크릿 창에서 상대방으로 로그인하면 받은 요청을 수락하거나 거절할 수 있습니다.
+현재는 연결된 회원 목록까지 제공하며 상대방의 일정 조회와 알림은 추후 구현할 예정입니다.
+
+| 경로 | 기능 |
+| --- | --- |
+| `GET /connections` | 받은 요청, 보낸 요청, 연결된 회원 조회 |
+| `GET /connections/search?email=...` | 대소문자 구분 없이 이메일로 검색 |
+| `POST /connections/request` | email 폼 필드로 연결 요청 |
+| `POST /connections/{id}/accept`, `POST /connections/{id}/reject` | 받은 요청 수락 또는 거절 |
+| `POST /connections/{id}/cancel` | 보낸 요청 취소 |
+| `POST /connections/{id}/disconnect` | 연결 해제 |
+
+`{id}`는 연결 레코드 ID입니다. 모든 변경 요청에는 CSRF 토큰이 필요합니다.
 
 ## 코드 구조
 

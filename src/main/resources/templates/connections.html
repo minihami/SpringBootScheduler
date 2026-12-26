@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>회원 연결 | SpringBootScheduler</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 36px auto; max-width: 840px; padding: 0 20px; font-family: system-ui, sans-serif; color: #203049; }
+        header, .row, .actions, .search { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+        header, .row { justify-content: space-between; }
+        a, b { color: #2058ba; }
+        h1 { font-size: 26px; margin: 0; }
+        h2 { font-size: 18px; margin: 0 0 14px; }
+        section { margin-top: 20px; padding: 20px; border: 1px solid #dce3ee; border-radius: 12px; }
+        .row { padding-top: 14px; margin-top: 14px; border-top: 1px solid #edf0f5; overflow-wrap: anywhere; }
+        input, button { font: inherit; padding: 9px 14px; border-radius: 7px; border: 1px solid #c9d3e1; }
+        input { flex: 1; min-width: 150px; }
+        button { cursor: pointer; background: white; color: inherit; }
+        .primary { background: #2058ba; border-color: #2058ba; color: white; }
+        button:hover { filter: brightness(.94); }
+        small, p { color: #59677a; display: block; margin: 4px 0 0; }
+        [role=status] { color: #12724d; margin-top: 16px; }
+        [role=alert] { color: #ad322d; margin-top: 16px; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>회원 연결</h1>
+    <div class="actions">
+        <a th:href="@{/schedules}">내 일정</a>
+        <form th:action="@{/logout}" method="post"><button>로그아웃</button></form>
+    </div>
+</header>
+<main>
+    <p role="status" th:if="${message}" th:text="${message}"></p>
+    <section>
+        <h2><label for="email">회원 검색</label></h2>
+        <form class="search" th:action="@{/connections/search}" method="get">
+            <input id="email" name="email" type="email" required maxlength="254" placeholder="상대방의 가입 이메일" th:value="${param.email}">
+            <button class="primary">검색</button>
+        </form>
+        <p role="alert" th:if="${error}" th:text="${error}"></p>
+        <div class="row" th:if="${result}">
+            <div><strong th:text="${result.name}"></strong><small th:text="${result.email}"></small></div>
+            <form th:if="${result.available}" th:action="@{/connections/request}" method="post">
+                <input type="hidden" name="email" th:value="${result.email}">
+                <button class="primary">연결 요청</button>
+            </form>
+            <span th:unless="${result.available}">이미 연결되었거나 요청 중입니다.</span>
+        </div>
+    </section>
+    <section>
+        <h2>받은 연결 요청 <b th:text="${lists.incoming.size()}"></b></h2>
+        <p th:if="${lists.incoming.isEmpty()}">받은 요청이 없습니다.</p>
+        <div class="row" th:each="row : ${lists.incoming}">
+            <div><strong th:text="${row.name}"></strong><small th:text="${row.email}"></small></div>
+            <div class="actions">
+                <form th:action="@{/connections/{id}/accept(id=${row.id})}" method="post">
+                    <button class="primary">수락</button>
+                </form>
+                <form th:action="@{/connections/{id}/reject(id=${row.id})}" method="post">
+                    <button>거절</button>
+                </form>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h2>보낸 연결 요청 <b th:text="${lists.outgoing.size()}"></b></h2>
+        <p th:if="${lists.outgoing.isEmpty()}">보낸 요청이 없습니다.</p>
+        <div class="row" th:each="row : ${lists.outgoing}">
+            <div><strong th:text="${row.name}"></strong><small th:text="${row.email}"></small></div>
+            <div class="actions">
+                <form th:action="@{/connections/{id}/cancel(id=${row.id})}" method="post">
+                    <button>요청 취소</button>
+                </form>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h2>연결된 회원 <b th:text="${lists.connected.size()}"></b></h2>
+        <p th:if="${lists.connected.isEmpty()}">연결된 회원이 없습니다.</p>
+        <div class="row" th:each="row : ${lists.connected}">
+            <div><strong th:text="${row.name}"></strong><small th:text="${row.email}"></small></div>
+            <div class="actions">
+                <form th:action="@{/connections/{id}/disconnect(id=${row.id})}" method="post">
+                    <button>연결 해제</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>
